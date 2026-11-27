@@ -502,7 +502,11 @@ function defaultSkip(o) {
 // the same scene always gets the same look, whatever order things were converted in.
 function pathKey(o) {
   const parts = [];
-  for (let n = o; n; n = n.parent) parts.push(`${n.name}#${n.parent ? n.parent.children.indexOf(n) : 0}`);
+  for (let n = o; n; n = n.parent) {
+    // index among same-named siblings only, so unrelated objects added elsewhere don't reshuffle seeds
+    const same = n.parent ? n.parent.children.filter((c) => c.name === n.name) : [n];
+    parts.push(`${n.name}#${same.indexOf(n)}`);
+  }
   return parts.join('/');
 }
 
